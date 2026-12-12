@@ -1,0 +1,325 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  password       String
+  name           String
+  phone          String?
+  avatarUrl      String?
+  role           String   @default("CUSTOMER")
+  isBlocked      Boolean  @default(false)
+  sessionVersion Int      @default(0)
+  createdAt      DateTime @default(now())
+
+  projects            CalendarProject[]
+  orders              Order[]
+  notifications       Notification[]
+  passwordResetTokens PasswordResetToken[]
+  postLikes           PostLike[]
+  blogComments        BlogComment[]
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, usedAt])
+  @@index([expiresAt])
+}
+
+model Template {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String
+  coverUrl    String
+  galleryUrls String   @default("[]")
+  season      String
+  style       String
+  productLine String
+  layout      String   @default("PHOTO_TOP")
+  orientation String   @default("PORTRAIT")
+  showLunar   Boolean  @default(true)
+  sizeLabel   String   @default("10 × 15 cm")
+  paperLabel  String   @default("Bìa C300 cán mờ")
+  sheetCount  Int      @default(12)
+  basePrice   Int
+  accentColor String   @default("#C0402B")
+  paperColor  String   @default("#FAF6F0")
+  badge       String?
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  projects CalendarProject[]
+  orders   Order[]
+}
+
+model CalendarProject {
+  id             String   @id @default(cuid())
+  userId         String
+  templateId     String
+  title          String
+  year           Int
+  recipientName  String?
+  coverMessage   String?
+  woodBase       String   @default("OAK")
+  layout         String?
+  accentColor    String?
+  paperColor     String?
+  showLunar      Boolean  @default(true)
+  fontFamily     String   @default("SANS")
+  numeralStyle   String   @default("ARABIC")
+  accentColor2   String?
+  monthlyMessage Boolean  @default(false)
+  tarotEnabled   Boolean  @default(true)
+  status         String   @default("DRAFT")
+  shareToken     String   @unique
+  manageToken    String   @unique
+  managePin      String
+  contributeToken String  @unique
+  contributeOpen Boolean  @default(true)
+  contributeNote String?
+  notifyEmail    String?
+  recapMusicUrl  String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  template  Template    @relation(fields: [templateId], references: [id])
+  months    MonthPage[]
+  specialDates SpecialDate[]
+  wishes    Wish[]
+  orders    Order[]
+  reactions Reaction[]
+  scanLogs  ScanLog[]
+}
+
+model MonthPage {
+  id         String    @id @default(cuid())
+  projectId  String
+  month      Int
+  imageUrl   String?
+  imageUrl2  String?
+  imageUrl3  String?
+  imageUrl4  String?
+  videoUrl   String?
+  audioUrl   String?
+  targetUrl  String?
+  caption    String?
+  wishText   String?
+  spotifyUrl String?
+  unlockAt   DateTime?
+  videoHasAudio Boolean @default(false)
+  updatedAt  DateTime  @updatedAt
+
+  project CalendarProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, month])
+}
+
+model SpecialDate {
+  id        String  @id @default(cuid())
+  projectId String
+  month     Int
+  day       Int
+  title     String
+  note      String?
+  photoUrl  String?
+  audioUrl  String?
+  unlockAt  DateTime?
+  icon      String  @default("heart")
+
+  project CalendarProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Wish {
+  id        String   @id @default(cuid())
+  projectId String
+  name      String
+  relation  String?
+  avatarUrl String
+  message   String
+  mediaUrl  String?
+  mediaType String   @default("NONE")
+  month     Int?
+  status    String   @default("APPROVED")
+  moderatedBy String?
+  moderationNote String?
+  createdAt DateTime @default(now())
+
+  project CalendarProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Order {
+  id            String   @id @default(cuid())
+  code          String   @unique
+  userId        String
+  projectId     String
+  templateId    String
+  quantity      Int      @default(1)
+  woodBase      String   @default("OAK")
+  unitPrice     Int
+  shippingFee   Int      @default(30000)
+  discount      Int      @default(0)
+  total         Int
+  status        String   @default("PLACED")
+  paymentStatus String   @default("UNPAID")
+  paymentMethod String   @default("VIETQR")
+  receiverName  String
+  receiverPhone String
+  address       String
+  note          String?
+  paidAt        DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user     User            @relation(fields: [userId], references: [id])
+  project  CalendarProject @relation(fields: [projectId], references: [id])
+  template Template        @relation(fields: [templateId], references: [id])
+  events   OrderEvent[]
+}
+
+model OrderEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  status    String
+  note      String?
+  createdAt DateTime @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model TarotCard {
+  id       String @id @default(cuid())
+  name     String
+  keyword  String
+  message  String
+  imageUrl String
+  sortOrder Int   @default(0)
+}
+
+model Reaction {
+  id         String   @id @default(cuid())
+  projectId  String
+  month      Int
+  type       String   @default("HEART")
+  viewerName String?
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  project CalendarProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model ScanLog {
+  id        String   @id @default(cuid())
+  projectId String
+  month     Int?
+  device    String?
+  createdAt DateTime @default(now())
+
+  project CalendarProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  projectId String?
+  title     String
+  body      String
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  name      String
+  role      String?
+  rating    Int      @default(5)
+  body      String
+  imageUrl  String?
+  isVisible Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Post {
+  id             String    @id @default(cuid())
+  slug           String    @unique
+  title          String
+  excerpt        String
+  category       String    @default("Mẹo tặng quà")
+  coverUrl       String?
+  content        String
+  readMinutes    Int       @default(5)
+  seoTitle       String?
+  seoDescription String?
+  isPublished    Boolean   @default(false)
+  publishedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  images PostImage[]
+  likes  PostLike[]
+  comments BlogComment[]
+}
+
+model PostImage {
+  id        String   @id @default(cuid())
+  postId    String
+  url       String
+  alt       String   @default("")
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId, sortOrder])
+}
+
+model PostLike {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@index([postId, createdAt])
+}
+
+model BlogComment {
+  id             String   @id @default(cuid())
+  postId         String
+  userId         String
+  body           String
+  status         String   @default("PENDING")
+  moderationNote String?
+  moderatedBy    String?
+  moderatedAt    DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([postId, status, createdAt])
+  @@index([userId, createdAt])
+}

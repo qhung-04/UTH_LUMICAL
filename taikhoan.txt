@@ -1,0 +1,62 @@
+==========================================================
+  LUMICAL - DANH SÁCH TÀI KHOẢN VÀ LIÊN KẾT
+==========================================================
+
+Website chính thức : https://lichthietkelumical.com
+Trang đăng nhập    : https://lichthietkelumical.com/dang-nhap
+Chạy trên máy      : http://localhost:3200
+
+----------------------------------------------------------
+1. QUẢN TRỊ VIÊN (ADMIN)
+----------------------------------------------------------
+Email     : admin@postcraft.vn
+Mật khẩu  : 123456  (mật khẩu mặc định, PHẢI ĐỔI NGAY)
+Vào trang : https://lichthietkelumical.com/admin
+
+Đổi mật khẩu (chạy trong thư mục mã nguồn, cạnh file .env):
+  node scripts/reset-password.mjs admin@postcraft.vn "MatKhauMoiItNhat8KyTu"
+
+Quyền hạn : Thống kê doanh thu, quản lý đơn hàng, bộ lịch,
+            khách hàng, mẫu lịch, bài viết blog, xuất file
+            in 300 DPI.
+
+----------------------------------------------------------
+2. KHÁCH HÀNG DÙNG THỬ (DỮ LIỆU MẪU)
+----------------------------------------------------------
+Các tài khoản mẫu dưới đây dùng chung mật khẩu 123456.
+Tài khoản khách hàng thật tự đăng ký giữ mật khẩu riêng
+(đã mã hóa, không ai xem được).
+
+| Email                  | Họ tên              |
+|------------------------|---------------------|
+| khachhang@gmail.com    | Trần Nguyễn Quốc Hùng      |
+
+----------------------------------------------------------
+3. LIÊN KẾT DEMO (KHÔNG CẦN ĐĂNG NHẬP)
+----------------------------------------------------------
+Hướng dẫn quét bằng Artivive : /artivive
+Trang ngày kỷ niệm tháng 1    : /scan/demo2026?m=1
+Quẻ Tarot bìa trước          : /scan/demo2026?view=tarot
+Video recap bìa sau          : /scan/demo2026?view=recap
+Cập nhật nội dung từ xa      : /manage/manage2026  (mã PIN 246810)
+
+----------------------------------------------------------
+4. THANH TOÁN VIETQR
+----------------------------------------------------------
+Tài khoản nhận tiền cấu hình bằng 3 biến trong file .env:
+  BANK_ID            mã BIN 6 số của ngân hàng
+  BANK_ACCOUNT_NO    số tài khoản
+  BANK_ACCOUNT_NAME  tên chủ tài khoản, viết hoa không dấu
+Chưa cấu hình hoặc còn tài khoản mẫu thì trang thanh toán
+ẩn mã QR và hướng dẫn khách gọi hotline.
+
+----------------------------------------------------------
+5. LỆNH CHẠY NHANH
+----------------------------------------------------------
+npm ci               Cài đặt thư viện
+npm run build        Build production
+npm start            Chạy production (cổng 3200)
+npm run dev          Chạy chế độ phát triển (cổng 3200)
+npm run db:catalog   Áp 30 mẫu lịch đang bán
+npm run db:posts     Đăng các bài blog SEO còn thiếu
+npm run test:e2e     Kiểm thử Playwright + chụp màn hình
